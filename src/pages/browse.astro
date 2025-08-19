@@ -1,0 +1,178 @@
+---
+import Layout from '../layouts/Layout.astro';
+import '../styles/global.css';
+import SubtitleCard from '../components/SubtitleCard.astro';
+import { getPopularMovies, getPopularTVShows } from '../utils/tmdb';
+
+// Get query parameters
+const { searchParams } = Astro.url;
+const type = searchParams.get('type') || 'movie';
+const page = parseInt(searchParams.get('page') || '1');
+
+// Fetch data
+let results: any[] = [];
+let totalPages = 1;
+let totalResults = 0;
+
+try {
+  if (type === 'tv') {
+    const data = await getPopularTVShows(page);
+    results = data.results || [];
+    totalPages = data.total_pages || 1;
+    totalResults = data.total_results || 0;
+  } else {
+    const data = await getPopularMovies(page);
+    results = data.results || [];
+    totalPages = data.total_pages || 1;
+    totalResults = data.total_results || 0;
+  }
+  
+  // Cap total pages to a reasonable number
+  totalPages = Math.min(totalPages, 500);
+} catch (error) {
+  console.error('Error fetching data:', error);
+}
+
+// Calculate pagination
+const maxDisplayedPages = 5;
+let startPage = Math.max(1, page - Math.floor(maxDisplayedPages / 2));
+let endPage = Math.min(totalPages, startPage + maxDisplayedPages - 1);
+
+if (endPage - startPage + 1 < maxDisplayedPages) {
+  startPage = Math.max(1, endPage - maxDisplayedPages + 1);
+}
+---
+
+<Layout title={`Browse ${type === 'tv' ? 'TV Shows' : 'Movies'} - Wyzie Subtitles`}>
+  <main class="container mx-auto px-4 py-8">
+    <div class="mb-8">
+      <h1 class="text-3xl font-bold text-gray-900 dark:text-white">
+        Browse {type === 'tv' ? 'TV Shows' : 'Movies'}
+      </h1>
+      <p class="mt-2 text-gray-600 dark:text-gray-400">
+        Find and download subtitles for popular {type === 'tv' ? 'TV shows' : 'movies'}
+      </p>
+    </div>
+    
+    <!-- Type selector -->
+    <div class="mb-6 flex flex-wrap gap-4 sm:gap-6">
+      <a 
+        href="/browse?type=movie" 
+        class={`rounded-full px-4 py-1.5 text-sm font-medium ${
+          type === 'movie' || !type 
+            ? 'bg-primary-600 text-white hover:bg-primary-700 dark:bg-primary-500 dark:hover:bg-primary-600' 
+            : 'bg-gray-100 text-gray-800 hover:bg-gray-200 dark:bg-mono-accent dark:text-gray-300 dark:hover:bg-mono-background'
+        }`}
+      >
+        Movies
+      </a>
+      <a 
+        href="/browse?type=tv" 
+        class={`rounded-full px-4 py-1.5 text-sm font-medium ${
+          type === 'tv'
+            ? 'bg-primary-600 text-white hover:bg-primary-700 dark:bg-primary-500 dark:hover:bg-primary-600' 
+            : 'bg-gray-100 text-gray-800 hover:bg-gray-200 dark:bg-mono-accent dark:text-gray-300 dark:hover:bg-mono-background'
+        }`}
+      >
+        TV Shows
+      </a>
+    </div>
+    
+    <!-- Results grid -->
+    {results.length > 0 ? (
+      <div class="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
+        {results.map(item => (
+          <SubtitleCard
+            id={item.id}
+            title={type === 'movie' ? item.title : item.name}
+            posterPath={item.poster_path}
+            year={type === 'movie' 
+              ? item.release_date?.slice(0, 4) 
+              : item.first_air_date?.slice(0, 4)
+            }
+            type={type === 'tv' ? 'tv' : 'movie'}
+          />
+        ))}
+      </div>
+    ) : (
+      <div class="flex flex-col items-center justify-center rounded-lg border border-border-light p-8 text-center dark:border-border-dark">
+        <p class="mb-2 text-lg font-medium text-gray-900 dark:text-white">No results found</p>
+        <p class="text-gray-600 dark:text-gray-400">
+          Try changing your filter options or check back later.
+        </p>
+      </div>
+    )}
+    
+    <!-- Pagination -->
+    {totalPages > 1 && (
+      <div class="mt-8 flex items-center justify-center">
+        <nav aria-label="Pagination" class="flex items-center space-x-1">
+          <!-- Previous page -->
+          {page > 1 && (
+            <a
+              href={`/browse?type=${type}&page=${page - 1}`}
+              class="rounded-lg border border-border-light bg-white px-3 py-1.5 text-sm font-medium text-gray-800 hover:bg-gray-100 dark:border-border-dark dark:bg-mono-card dark:text-gray-300 dark:hover:bg-mono-background"
+            >
+              Previous
+            </a>
+          )}
+          
+          <!-- First page (if not visible) -->
+          {startPage > 1 && (
+            <>
+              <a
+                href={`/browse?type=${type}&page=1`}
+                class="rounded-lg border border-border-light bg-white px-3 py-1.5 text-sm font-medium text-gray-800 hover:bg-gray-100 dark:border-border-dark dark:bg-mono-card dark:text-gray-300 dark:hover:bg-mono-background"
+              >
+                1
+              </a>
+              {startPage > 2 && (
+                <span class="px-1.5 py-1.5 text-gray-500 dark:text-gray-400">...</span>
+              )}
+            </>
+          )}
+          
+          <!-- Page buttons -->
+          {Array.from({ length: endPage - startPage + 1 }, (_, i) => startPage + i).map(p => (
+            <a
+              href={`/browse?type=${type}&page=${p}`}
+              class={`rounded-lg px-3 py-1.5 text-sm font-medium ${
+                p === page
+                  ? 'bg-primary-600 text-white hover:bg-primary-700 dark:bg-primary-500 dark:hover:bg-primary-600'
+                  : 'border border-border-light bg-white text-gray-800 hover:bg-gray-100 dark:border-border-dark dark:bg-mono-card dark:text-gray-300 dark:hover:bg-mono-background'
+              }`}
+              aria-current={p === page ? 'page' : undefined}
+            >
+              {p}
+            </a>
+          ))}
+          
+          <!-- Last page (if not visible) -->
+          {endPage < totalPages && (
+            <>
+              {endPage < totalPages - 1 && (
+                <span class="px-1.5 py-1.5 text-gray-500 dark:text-gray-400">...</span>
+              )}
+              <a
+                href={`/browse?type=${type}&page=${totalPages}`}
+                class="rounded-lg border border-border-light bg-white px-3 py-1.5 text-sm font-medium text-gray-800 hover:bg-gray-100 dark:border-border-dark dark:bg-mono-card dark:text-gray-300 dark:hover:bg-mono-background"
+              >
+                {totalPages}
+              </a>
+            </>
+          )}
+          
+          <!-- Next page -->
+          {page < totalPages && (
+            <a
+              href={`/browse?type=${type}&page=${page + 1}`}
+              class="rounded-lg border border-border-light bg-white px-3 py-1.5 text-sm font-medium text-gray-800 hover:bg-gray-100 dark:border-border-dark dark:bg-mono-card dark:text-gray-300 dark:hover:bg-mono-background"
+            >
+              Next
+            </a>
+          )}
+        </nav>
+      </div>
+    )}
+  </main>
+</Layout>

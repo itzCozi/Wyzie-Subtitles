@@ -1,0 +1,38 @@
+---
+interface Props {
+  id: string | number;
+  title: string;
+  posterPath: string | null;
+  year?: string | number;
+  type?: 'movie' | 'tv';
+}
+
+import { getImageUrl } from '../utils/tmdb';
+const { id, title, posterPath, year, type = 'movie' } = Astro.props;
+
+const imageUrl = getImageUrl(posterPath, 'w500');
+const placeholderImage = '/placeholder-poster.jpg';
+const link = `/search?id=${id}${type === 'tv' ? '&season=1&episode=1' : ''}`;
+---
+
+<a href={link} class="group flex-shrink-0 transition-transform duration-300 hover:-translate-y-1">
+  <div
+    class="overflow-hidden rounded-lg bg-white shadow-md transition-shadow duration-300 hover:shadow-lg dark:bg-mono-card"
+  >
+    <div class="relative aspect-[2/3] w-full overflow-hidden">
+      <img
+        src={imageUrl || placeholderImage}
+        alt={title}
+        class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+        loading="lazy"
+        onerror="this.onerror=null; this.src='/placeholder-poster.jpg';"
+      />
+    </div>
+    <div class="p-3">
+      <h3 class="mb-1 truncate text-sm font-medium text-gray-900 dark:text-type-emphasized">
+        {title}
+      </h3>
+      {year && <p class="text-xs text-gray-500 dark:text-gray-400">{year}</p>}
+    </div>
+  </div>
+</a>

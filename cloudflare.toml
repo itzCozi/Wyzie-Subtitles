@@ -1,0 +1,9 @@
+# Cloudflare Pages configuration
+# Documentation: https://developers.cloudflare.com/pages/platform/build-configuration
+
+[build]
+  command = "pnpm build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "20"

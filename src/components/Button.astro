@@ -1,0 +1,32 @@
+---
+interface Props {
+  href?: string;
+  variant?: 'primary' | 'secondary' | 'outline';
+  size?: 'sm' | 'md' | 'lg';
+  class?: string;
+}
+
+const { href, variant = 'primary', size = 'md', class: className = '' } = Astro.props;
+
+const variantClasses = {
+  primary: 'bg-primary-600 hover:bg-primary-700 text-white',
+  secondary:
+    'bg-primary-100 hover:bg-primary-200 dark:bg-mono-accent dark:hover:bg-mono-card text-primary-800 dark:text-type-emphasized',
+  outline:
+    'bg-transparent border border-border-light dark:border-border-dark hover:bg-primary-50 dark:hover:bg-mono-accent text-primary-800 dark:text-type-dimmed',
+};
+
+const sizeClasses = {
+  sm: 'px-3 py-1.5 text-sm',
+  md: 'px-4 py-2',
+  lg: 'px-6 py-3 text-lg',
+};
+
+const classes = `inline-flex items-center justify-center rounded-md font-medium transition-colors ${variantClasses[variant]} ${sizeClasses[size]} ${className}`;
+
+const Element = href ? 'a' : 'button';
+---
+
+<Element href={href} class={classes}>
+  <slot />
+</Element>

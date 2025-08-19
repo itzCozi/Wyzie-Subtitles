@@ -1,0 +1,88 @@
+---
+import { Download, FileText, HelpingHand } from 'lucide-astro';
+import { capitalize } from '../utils/strings';
+
+interface Props {
+  subtitle: {
+    id: string;
+    fileName: string;
+    format: string;
+    language: string;
+    source: string;
+    encoding: string;
+    hearingImpaired: boolean;
+    downloadUrl: string;
+  };
+  isLast?: boolean;
+}
+
+const { subtitle, isLast = false } = Astro.props;
+const languageName =
+  new Intl.DisplayNames(['en'], { type: 'language' }).of(subtitle.language) || subtitle.language;
+---
+
+<div
+  class={`flex flex-col border-border-light p-4 md:flex-row md:items-center md:justify-between ${!isLast ? 'border-b dark:border-border-dark' : ''}`}
+>
+  <!-- Subtitle details -->
+  <div class="mb-4 md:mb-0">
+    <div class="mb-1 flex items-center gap-2">
+      <FileText size={16} className="text-gray-500" />
+      <h4 class="max-w-[300px] truncate font-medium text-gray-900 dark:text-white md:max-w-[500px]">
+        {subtitle.fileName}
+      </h4>
+    </div>
+
+    <div class="mt-2 flex flex-wrap gap-2">
+      <!-- Language badge -->
+      <span
+        class="inline-flex items-center rounded-full bg-blue-100 px-2.5 py-0.5 text-xs font-medium text-blue-800 dark:bg-blue-900/30 dark:text-blue-300"
+      >
+        {languageName}
+      </span>
+
+      <!-- Format badge -->
+      <span
+        class="inline-flex items-center rounded-full bg-purple-100 px-2.5 py-0.5 text-xs font-medium text-purple-800 dark:bg-purple-900/30 dark:text-purple-300"
+      >
+        {subtitle.format.toUpperCase()}
+      </span>
+
+      <!-- Source badge -->
+      <span
+        class="inline-flex items-center rounded-full bg-green-100 px-2.5 py-0.5 text-xs font-medium text-green-800 dark:bg-green-900/30 dark:text-green-300"
+      >
+        {capitalize(subtitle.source)}
+      </span>
+
+      <!-- Encoding badge -->
+      <span
+        class="inline-flex items-center rounded-full bg-gray-100 px-2.5 py-0.5 text-xs font-medium text-gray-800 dark:bg-gray-700 dark:text-gray-300"
+      >
+        {subtitle.encoding.toUpperCase()}
+      </span>
+
+      <!-- Hearing impaired badge, if applicable -->
+      {
+        subtitle.hearingImpaired && (
+          <span class="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-medium text-amber-800 dark:bg-amber-900/30 dark:text-amber-300">
+            <HelpingHand size={12} />
+            <span>CC</span>
+          </span>
+        )
+      }
+    </div>
+  </div>
+
+  <!-- Download button -->
+  <div>
+    <a
+      href={subtitle.downloadUrl}
+      class="inline-flex items-center gap-2 rounded-lg bg-primary-600 px-4 py-2 text-center text-sm font-medium text-white hover:bg-primary-700 dark:bg-primary-500 dark:hover:bg-primary-600"
+      download
+    >
+      <Download size={16} />
+      Download
+    </a>
+  </div>
+</div>

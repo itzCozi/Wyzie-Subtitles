@@ -1,0 +1,284 @@
+---
+import Layout from '../layouts/Layout.astro';
+import '../styles/global.css';
+import SubtitleItem from '../components/SubtitleItem.astro';
+import MediaDetails from '../components/MediaDetails.astro';
+import SeasonEpisodeSelector from '../components/SeasonEpisodeSelector.astro';
+import FilterBar from '../components/FilterBar.astro';
+import { searchMovies, searchTVShows, getMediaDetails } from '../utils/tmdb';
+import { searchSubtitles, type SubtitleSearchParams } from '../utils/subtitlesData';
+import { Download, Search as SearchIcon } from 'lucide-astro';
+
+// Get search parameters
+const { searchParams } = Astro.url;
+const query = searchParams.get('query');
+const id = searchParams.get('id');
+const season = searchParams.get('season')
+  ? parseInt(searchParams.get('season') as string)
+  : undefined;
+const episode = searchParams.get('episode')
+  ? parseInt(searchParams.get('episode') as string)
+  : undefined;
+const language = searchParams.get('language') || undefined;
+const format = searchParams.get('format') || undefined;
+const encoding = searchParams.get('encoding') || undefined;
+const source = searchParams.get('source') || undefined;
+const hi = searchParams.get('hi') === 'true';
+
+let searchResults: any[] = [];
+let subtitles: any[] = [];
+let mediaDetails: any = null;
+let mediaType: 'movie' | 'tv' = 'movie';
+let pageTitle = 'Search Subtitles';
+let seasons: number[] = [];
+
+// Function to check if a string could be an IMDb ID
+const isImdbId = (id: string) => /^tt\d{7,8}$/.test(id);
+
+// If we have an ID, fetch media details and subtitles
+if (id) {
+  try {
+    // First try as a movie
+    try {
+      mediaDetails = await getMediaDetails(id, 'movie');
+      mediaType = 'movie';
+    } catch (error) {
+      // If that fails, try as a TV show
+      mediaDetails = await getMediaDetails(id, 'tv');
+      mediaType = 'tv';
+
+      // For TV shows, get available seasons
+      if (mediaDetails?.seasons) {
+        seasons = mediaDetails.seasons
+          .map((s: any) => s.season_number)
+          .filter((s: number) => s > 0);
+      }
+    }
+
+    // Prepare subtitle search parameters
+    const subtitleParams: SubtitleSearchParams = {
+      id: isImdbId(id) ? id : mediaDetails.id.toString(),
+    };
+
+    // Add optional parameters if they exist
+    if (language) subtitleParams.language = language;
+    if (format) subtitleParams.format = format as any;
+    if (encoding) subtitleParams.encoding = encoding;
+    if (source) subtitleParams.source = source as any;
+    if (hi !== undefined) subtitleParams.hi = hi;
+
+    // For TV shows, add season and episode
+    if (mediaType === 'tv' && season !== undefined) {
+      subtitleParams.season = season;
+
+      if (episode !== undefined) {
+        subtitleParams.episode = episode;
+      }
+    }
+
+    // Search for subtitles
+    subtitles = await searchSubtitles(subtitleParams);
+
+    // Set page title based on media details
+    pageTitle =
+      mediaType === 'movie'
+        ? `${mediaDetails.title} (${mediaDetails.release_date?.slice(0, 4) || 'N/A'}) - Wyzie Subtitles`
+        : `${mediaDetails.name} - Wyzie Subtitles`;
+  } catch (error) {
+    console.error('Error fetching media details or subtitles:', error);
+  }
+}
+// If we have a search query but no ID, search for movies and TV shows
+else if (query) {
+  try {
+    // Search for movies and TV shows in parallel
+    const [movieResults, tvResults] = await Promise.all([
+      searchMovies(query),
+      searchTVShows(query),
+    ]);
+
+    // Add media_type property to differentiate the results
+    const moviesWithType = movieResults.results.map((movie: any) => ({
+      ...movie,
+      media_type: 'movie',
+    }));
+    const tvShowsWithType = tvResults.results.map((tv: any) => ({ ...tv, media_type: 'tv' }));
+
+    // Combine and sort results by popularity
+    searchResults = [...moviesWithType, ...tvShowsWithType].sort(
+      (a, b) => b.popularity - a.popularity
+    );
+
+    pageTitle = `Search Results for "${query}" - Wyzie Subtitles`;
+  } catch (error) {
+    console.error('Error searching for media:', error);
+  }
+}
+---
+
+<Layout title={pageTitle} searchQuery={query}>
+  <main class="container mx-auto px-4 py-8">
+    {
+      !query && !id && (
+        <div class="mx-auto max-w-2xl text-center">
+          <h1 class="mb-6 text-3xl font-bold text-gray-900 dark:text-white">
+            Search for Subtitles
+          </h1>
+          <form action="/search" method="GET" class="flex flex-col gap-4">
+            <div class="relative">
+              <div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3">
+                <SearchIcon size={20} class="text-gray-400" />
+              </div>
+              <input
+                type="search"
+                name="query"
+                class="border-border-light dark:border-border-dark block w-full rounded-lg border bg-gray-50 
+                p-4 pl-10 text-sm text-gray-900 
+                dark:bg-mono-background dark:text-white dark:placeholder-gray-400"
+                placeholder="Enter movie or TV show title..."
+                required
+              />
+              <button
+                type="submit"
+                class="absolute bottom-2.5 right-2.5 rounded-lg bg-primary-600 px-4 py-2 text-sm 
+                font-medium text-white hover:bg-primary-700 
+                dark:bg-primary-500 dark:hover:bg-primary-600"
+              >
+                Search
+              </button>
+            </div>
+          </form>
+          <p class="mt-4 text-gray-600 dark:text-gray-400">
+            Search for movies or TV shows to find subtitles, or use the specific ID search for
+            accurate results.
+          </p>
+        </div>
+      )
+    }
+
+    {/* Search Results */}
+    {
+      query && searchResults.length > 0 && (
+        <div>
+          <h2 class="mb-4 text-2xl font-bold text-gray-900 dark:text-white">
+            Search Results for "{query}"
+          </h2>
+
+          <div class="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
+            {searchResults.map((item) => (
+              <a
+                href={`/search?id=${item.id}${item.media_type === 'tv' ? '&season=1&episode=1' : ''}`}
+                class="group overflow-hidden rounded-lg bg-white shadow-md transition-transform duration-300 hover:-translate-y-1 hover:shadow-lg dark:bg-mono-card"
+              >
+                <div class="relative aspect-[2/3] w-full overflow-hidden">
+                  {item.poster_path ? (
+                    <img
+                      src={`https://image.tmdb.org/t/p/w500${item.poster_path}`}
+                      alt={item.title || item.name}
+                      class="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                      loading="lazy"
+                    />
+                  ) : (
+                    <div class="flex h-full w-full items-center justify-center bg-gray-200 dark:bg-mono-accent">
+                      <span class="text-gray-400">No Image</span>
+                    </div>
+                  )}
+                  <div class="absolute bottom-0 right-0 m-2 rounded-full bg-black/70 px-2 py-1 text-xs text-white">
+                    {item.media_type === 'movie' ? 'Movie' : 'TV'}
+                  </div>
+                </div>
+                <div class="p-3">
+                  <h3 class="mb-1 truncate font-medium text-gray-900 dark:text-type-emphasized">
+                    {item.title || item.name}
+                  </h3>
+                  <p class="text-xs text-gray-500 dark:text-gray-400">
+                    {item.release_date?.slice(0, 4) ||
+                      item.first_air_date?.slice(0, 4) ||
+                      'Unknown'}
+                  </p>
+                </div>
+              </a>
+            ))}
+          </div>
+        </div>
+      )
+    }
+
+    {/* No search results */}
+    {
+      query && searchResults.length === 0 && !id && (
+        <div class="my-8 text-center">
+          <h2 class="mb-2 text-2xl font-bold text-gray-900 dark:text-white">No Results Found</h2>
+          <p class="text-gray-600 dark:text-gray-400">
+            We couldn't find any movies or TV shows matching your search. Please try different
+            keywords.
+          </p>
+        </div>
+      )
+    }
+
+    {/* Media Details Section */}
+    {
+      id && mediaDetails && (
+        <div>
+          {/* Media details component */}
+          <MediaDetails media={mediaDetails} type={mediaType} />
+
+          {/* Season & Episode selector for TV shows */}
+          {mediaType === 'tv' && (
+            <div class="mt-6">
+              <SeasonEpisodeSelector
+                mediaId={id}
+                seasons={seasons}
+                currentSeason={season || 1}
+                currentEpisode={episode || 1}
+                mediaDetails={mediaDetails}
+              />
+            </div>
+          )}
+
+          {/* Filter bar */}
+          <div class="mt-6">
+            <FilterBar
+              id={id}
+              type={mediaType}
+              season={season}
+              episode={episode}
+              currentLanguage={language}
+              currentFormat={format}
+              currentHI={hi}
+            />
+          </div>
+
+          {/* Subtitles List */}
+          <div class="mt-6">
+            <h2 class="mb-4 text-xl font-bold text-gray-900 dark:text-white">
+              Available Subtitles
+              {language && ` (${language.toUpperCase()})`}
+            </h2>
+
+            {subtitles.length > 0 ? (
+              <div class="border-border-light dark:border-border-dark rounded-lg border">
+                {subtitles.map((subtitle, index) => (
+                  <SubtitleItem subtitle={subtitle} isLast={index === subtitles.length - 1} />
+                ))}
+              </div>
+            ) : (
+              <div class="border-border-light dark:border-border-dark flex flex-col items-center justify-center rounded-lg border p-8">
+                <div class="mb-4 rounded-full bg-gray-100 p-3 dark:bg-mono-accent">
+                  <Download size={24} className="text-gray-400" />
+                </div>
+                <p class="mb-2 text-center text-lg font-medium text-gray-900 dark:text-white">
+                  No subtitles found
+                </p>
+                <p class="text-center text-gray-600 dark:text-gray-400">
+                  Try changing your filter criteria or check back later.
+                </p>
+              </div>
+            )}
+          </div>
+        </div>
+      )
+    }
+  </main>
+</Layout>

@@ -1,0 +1,31 @@
+---
+title: MDX Example
+layout: ../layouts/Layout.astro
+---
+
+import Button from '../components/Button.astro';
+
+# Welcome to MDX in Astro
+
+This is an example MDX page that demonstrates how you can use Astro components within MDX content.
+
+<Button>Click me</Button>
+
+## Features
+
+- **MDX Support**: Write content in Markdown with JSX components
+- **TypeScript Integration**: Full type safety across your project
+- **Tailwind CSS**: Utility-first CSS framework
+- **Cloudflare Pages**: Fast, global deployment
+
+```typescript
+// Example TypeScript code
+interface User {
+  id: string;
+  name: string;
+}
+
+function greetUser(user: User): string {
+  return `Hello, ${user.name}!`;
+}
+```

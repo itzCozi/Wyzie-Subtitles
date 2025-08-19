@@ -1,0 +1,33 @@
+---
+import { Search } from 'lucide-astro';
+
+interface Props {
+  placeholder?: string;
+  value?: string;
+}
+
+const { placeholder = 'Search for movies, TV shows...', value = '' } = Astro.props;
+---
+
+<form action="/search" class="w-full max-w-md" method="GET">
+  <div class="relative">
+    <input
+      type="search"
+      name="query"
+      value={value}
+      class="border-border-light dark:border-border-dark block w-full rounded-lg border bg-white p-2.5
+        pl-4 pr-14 text-sm text-gray-900
+        dark:bg-mono-background dark:text-white dark:placeholder-gray-400"
+      placeholder={placeholder}
+      required
+    />
+    <button
+      type="submit"
+      class="absolute right-1 top-1/2 -translate-y-1/2 rounded-lg bg-primary-600 px-2 py-1.5 text-sm
+        font-medium text-white hover:bg-primary-700
+        dark:bg-primary-500 dark:hover:bg-primary-600"
+    >
+      <Search class="h-4 w-4" />
+    </button>
+  </div>
+</form>

@@ -1,0 +1,111 @@
+---
+import SubtitleCard from './SubtitleCard.astro';
+import { ChevronLeft, ChevronRight } from 'lucide-astro';
+
+interface MediaItem {
+  id: number;
+  title?: string;
+  name?: string;
+  poster_path: string | null;
+  release_date?: string;
+  first_air_date?: string;
+  media_type?: string;
+}
+
+interface Props {
+  title: string;
+  items: MediaItem[];
+  type?: 'movie' | 'tv';
+}
+
+const { title, items, type = 'movie' } = Astro.props;
+const carouselId = `carousel-${Math.random().toString(36).substring(2, 10)}`;
+---
+
+<section class="my-8">
+  <div class="mb-4 flex items-center justify-between">
+    <h2 class="text-xl font-bold text-gray-900 dark:text-type-emphasized">{title}</h2>
+    <div class="flex space-x-2">
+      <button
+        class="carousel-prev rounded-full bg-gray-100 p-1 text-gray-700 hover:bg-gray-200 dark:bg-mono-accent dark:text-gray-300 dark:hover:bg-mono-background"
+        aria-label="Previous"
+        data-carousel-id={carouselId}
+      >
+        <ChevronLeft size={20} />
+      </button>
+      <button
+        class="carousel-next rounded-full bg-gray-100 p-1 text-gray-700 hover:bg-gray-200 dark:bg-mono-accent dark:text-gray-300 dark:hover:bg-mono-background"
+        aria-label="Next"
+        data-carousel-id={carouselId}
+      >
+        <ChevronRight size={20} />
+      </button>
+    </div>
+  </div>
+
+  <div class="relative overflow-hidden">
+    <div
+      id={carouselId}
+      class="carousel-container scrollbar-none flex gap-4 overflow-x-scroll scroll-smooth pb-4"
+    >
+      {
+        items.map((item) => {
+          const itemType = item.media_type || type;
+          return (
+            <div class="w-[160px] flex-shrink-0 sm:w-[180px]">
+              <SubtitleCard
+                id={item.id}
+                title={item.title || item.name || 'Unknown Title'}
+                posterPath={item.poster_path}
+                year={item.release_date?.slice(0, 4) || item.first_air_date?.slice(0, 4)}
+                type={itemType === 'movie' ? 'movie' : 'tv'}
+              />
+            </div>
+          );
+        })
+      }
+    </div>
+  </div>
+</section>
+
+<style>
+  .scrollbar-none {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+
+  .scrollbar-none::-webkit-scrollbar {
+    display: none;
+  }
+</style>
+
+<script>
+  // Initialize all carousels on the page
+  document.addEventListener('DOMContentLoaded', () => {
+    // Get all prev and next buttons
+    const prevButtons = document.querySelectorAll('.carousel-prev');
+    const nextButtons = document.querySelectorAll('.carousel-next');
+
+    // Add click handler to prev buttons
+    prevButtons.forEach((button) => {
+      button.addEventListener('click', () => {
+        const carouselId = button.getAttribute('data-carousel-id');
+        const container = document.getElementById(carouselId!);
+        if (container) {
+          container.scrollBy({ left: -600, behavior: 'smooth' });
+        }
+      });
+    });
+
+    // Add click handler to next buttons
+    nextButtons.forEach((button) => {
+      button.addEventListener('click', () => {
+        const carouselId = button.getAttribute('data-carousel-id');
+        const container = document.getElementById(carouselId!);
+        if (container) {
+          container.scrollBy({ left: 600, behavior: 'smooth' });
+        }
+      });
+    });
+  });
+</script>

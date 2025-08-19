@@ -1,0 +1,39 @@
+---
+import ThemeToggle from './ThemeToggle.astro';
+import SearchBar from './SearchBar.astro';
+
+interface Props {
+  activeRoute?: string;
+  searchQuery?: string;
+}
+
+const { activeRoute = '/', searchQuery = '' } = Astro.props;
+---
+
+<header
+  class="border-border-light dark:border-border-dark sticky top-0 z-50 w-full border-b bg-white/95 backdrop-blur dark:bg-mono-card/95"
+>
+  <div class="container mx-auto flex items-center justify-between px-4 py-3">
+    <!-- Site Title -->
+    <div class="flex-shrink-0">
+      <a href="/" class="text-xl font-bold text-primary-800 dark:text-type-emphasized">
+        Wyzie Subtitles
+      </a>
+    </div>
+
+    <!-- Centered Search Bar -->
+    <div class="mx-auto hidden w-full max-w-md px-4 md:block">
+      <SearchBar value={searchQuery} />
+    </div>
+
+    <!-- Theme Toggle -->
+    <div class="flex-shrink-0">
+      <ThemeToggle />
+    </div>
+  </div>
+
+  <!-- Mobile search bar -->
+  <div class="border-border-light dark:border-border-dark border-t p-2 md:hidden">
+    <SearchBar value={searchQuery} />
+  </div>
+</header>

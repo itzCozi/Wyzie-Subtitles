@@ -1,0 +1,117 @@
+---
+interface Props {
+  mediaId: string;
+  seasons: number[];
+  currentSeason: number;
+  currentEpisode: number;
+  mediaDetails: any;
+}
+
+const { mediaId, seasons, currentSeason, currentEpisode, mediaDetails } = Astro.props;
+
+// Get episodes for the current season
+const currentSeasonDetails = mediaDetails.seasons?.find(
+  (season: any) => season.season_number === currentSeason
+);
+
+let episodes: number[] = [];
+const maxEpisodes = currentSeasonDetails?.episode_count || 0;
+
+if (maxEpisodes > 0) {
+  episodes = Array.from({ length: maxEpisodes }, (_, i) => i + 1);
+}
+---
+
+<div
+  class="border-border-light dark:border-border-dark rounded-lg border bg-white dark:bg-mono-card"
+>
+  <div class="border-border-light dark:border-border-dark border-b p-4">
+    <h3 class="font-semibold text-gray-900 dark:text-white">Season and Episode</h3>
+  </div>
+
+  <div class="flex flex-wrap gap-6 p-4">
+    <!-- Season selector -->
+    <div class="min-w-[150px] flex-1">
+      <label
+        for="season-select"
+        class="mb-2 block text-sm font-medium text-gray-900 dark:text-white"
+      >
+        Season
+      </label>
+      <select
+        id="season-select"
+        class="border-border-light dark:border-border-dark block w-full rounded-lg border bg-gray-50 p-2 text-sm text-gray-900 dark:bg-mono-background dark:text-white dark:placeholder-gray-400"
+        onchange="window.location.href = `/search?id=${this.dataset.mediaId}&season=${this.value}&episode=1`"
+        data-media-id={mediaId}
+      >
+        {
+          seasons.map((seasonNumber) => (
+            <option value={seasonNumber} selected={seasonNumber === currentSeason}>
+              Season {seasonNumber}
+            </option>
+          ))
+        }
+      </select>
+    </div>
+
+    <!-- Episode selector -->
+    <div class="min-w-[150px] flex-1">
+      <label
+        for="episode-select"
+        class="mb-2 block text-sm font-medium text-gray-900 dark:text-white"
+      >
+        Episode
+      </label>
+      <select
+        id="episode-select"
+        class="border-border-light dark:border-border-dark block w-full rounded-lg border bg-gray-50 p-2 text-sm text-gray-900 dark:bg-mono-background dark:text-white dark:placeholder-gray-400"
+        onchange="window.location.href = `/search?id=${this.dataset.mediaId}&season=${this.dataset.season}&episode=${this.value}`"
+        data-media-id={mediaId}
+        data-season={currentSeason}
+      >
+        {
+          episodes.length > 0 ? (
+            episodes.map((episodeNumber) => (
+              <option value={episodeNumber} selected={episodeNumber === currentEpisode}>
+                Episode {episodeNumber}
+              </option>
+            ))
+          ) : (
+            <option value="1">Episode 1</option>
+          )
+        }
+      </select>
+    </div>
+  </div>
+
+  <!-- Season information -->
+  {
+    currentSeasonDetails && (
+      <div class="border-border-light dark:border-border-dark border-t p-4">
+        <div class="flex items-start gap-4">
+          {currentSeasonDetails.poster_path && (
+            <div class="w-16 flex-shrink-0 overflow-hidden rounded">
+              <img
+                src={`https://image.tmdb.org/t/p/w154${currentSeasonDetails.poster_path}`}
+                alt={`Season ${currentSeason}`}
+                class="w-full"
+                loading="lazy"
+              />
+            </div>
+          )}
+          <div>
+            <h4 class="font-medium text-gray-900 dark:text-white">
+              {currentSeasonDetails.name || `Season ${currentSeason}`}
+            </h4>
+            {currentSeasonDetails.air_date && (
+              <p class="text-sm text-gray-600 dark:text-gray-400">
+                {new Date(currentSeasonDetails.air_date).getFullYear()}
+                {` • ${currentSeasonDetails.episode_count} episode${currentSeasonDetails.episode_count !== 1 ? 's' : ''}`}
+              </p>
+            )}
+          </div>
+        </div>
+      </div>
+    )
+  }
+</div>

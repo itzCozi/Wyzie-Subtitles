@@ -1,22 +1,52 @@
+---
+import Header from '../components/Header.astro';
+
+interface Props {
+  title?: string;
+  description?: string;
+  activeRoute?: string;
+  searchQuery?: string | null;
+}
+
+const {
+  title = 'Wyzie Subtitles',
+  description = 'Subtitle service powered by Astro',
+  activeRoute = Astro.url.pathname,
+} = Astro.props;
+---
+
 <!doctype html>
 <html lang="en">
-	<head>
-		<meta charset="UTF-8" />
-		<meta name="viewport" content="width=device-width" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<meta name="generator" content={Astro.generator} />
-		<title>Astro Basics</title>
-	</head>
-	<body>
-		<slot />
-	</body>
-</html>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="generator" content={Astro.generator} />
+    <meta name="description" content={description} />
+    <title>{title}</title>
+    <script is:inline>
+      // Initialize theme based on local storage preference or system preference
+      function initTheme() {
+        // Check for user preference in localStorage
+        const userTheme = localStorage.getItem('theme');
+        const systemDarkMode = window.matchMedia('(prefers-color-scheme: dark)').matches;
 
-<style>
-	html,
-	body {
-		margin: 0;
-		width: 100%;
-		height: 100%;
-	}
-</style>
+        // Apply dark mode if user prefers it or system is in dark mode
+        if (userTheme === 'dark' || (!userTheme && systemDarkMode)) {
+          document.documentElement.classList.add('dark');
+        } else {
+          document.documentElement.classList.remove('dark');
+        }
+      }
+
+      // Run theme initialization immediately to avoid flash of incorrect theme
+      initTheme();
+    </script>
+  </head>
+  <body class="min-h-screen bg-white dark:bg-mono-background">
+    <Header activeRoute={activeRoute} />
+    <main>
+      <slot />
+    </main>
+  </body>
+</html>
