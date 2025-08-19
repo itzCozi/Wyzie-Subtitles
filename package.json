@@ -1,11 +1,9 @@
 {
-  "name": "boilerplate_astro_svelte",
+  "name": "wyzie-subtitles",
   "version": "1.0.0",
   "private": true,
   "license": "MIT",
-  "author": "Éverton Toffanetto",
-  "description": "This application is a boilerplate for complex and large systems, especially those that need to scale with security and code quality.",
-  "repository": "https://github.com/everton-dgn/boilerplate_astro_svelte",
+  "description": "Wyzie Subtitles - Download free subtitles for movies and TV shows in multiple languages.",
   "scripts": {
     "dev": "astro dev",
     "dev:verbose": "astro dev --verbose",
@@ -37,23 +35,18 @@
     "node": ">=22"
   },
   "pnpm": {
-    "onlyBuiltDependencies": [
-      "@biomejs/biome",
-      "esbuild",
-      "lefthook",
-      "sharp"
-    ]
+    "onlyBuiltDependencies": ["@biomejs/biome", "esbuild", "lefthook", "sharp"]
   },
   "packageManager": "pnpm@10.5.2+sha512.da9dc28cd3ff40d0592188235ab25d3202add8a207afbedc682220e4a0029ffbff4562102b9e6e46b4e3f9e8bd53e6d05de48544b0c57d4b0179e22c76d1199b",
   "dependencies": {
-    "@astrojs/svelte": "7.0.5",
+    "@astrojs/svelte": "7.1.0",
     "@fontsource/inter": "5.2.5",
-    "astro": "5.4.1"
+    "astro": "5.13.2"
   },
   "devDependencies": {
     "@astrojs/check": "0.9.4",
-    "@astrojs/rss": "4.0.11",
-    "@astrojs/sitemap": "3.2.1",
+    "@astrojs/rss": "4.0.12",
+    "@astrojs/sitemap": "3.5.0",
     "@astrojs/ts-plugin": "1.10.4",
     "@biomejs/biome": "1.9.4",
     "@commitlint/cli": "19.7.1",
@@ -83,6 +76,7 @@
     "svelte": "5.20.5",
     "svelte-check": "4.1.4",
     "typescript": "5.8.2",
+    "unplugin-icons": "^22.2.0",
     "vitest": "3.0.7"
   }
 }

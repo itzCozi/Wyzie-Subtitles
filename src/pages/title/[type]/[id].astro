@@ -1,0 +1,424 @@
+---
+import MainLayout from 'components/layouts/MainLayout/MainLayout.astro'
+import { getContentDetails } from '../../../services/tmdbService'
+
+// Get the type and id from the URL parameters
+const { type, id } = Astro.params
+
+// Validate type parameter
+const validType =
+  type === 'movie' || type === 'tv' ? (type as 'movie' | 'tv') : 'movie'
+
+// Fetch the movie details from TMDB API
+const movie = await getContentDetails(id, validType)
+
+// If movie not found, redirect or show 404
+if (!movie) {
+  return Astro.redirect('/404')
+}
+
+// Format runtime as hours and minutes
+const formatRuntime = minutes => {
+  const hours = Math.floor(minutes / 60)
+  const mins = minutes % 60
+  return `${hours}h ${mins}m`
+}
+
+// Format download count
+const formatDownloadCount = count => {
+  if (count >= 1000000) {
+    return (count / 1000000).toFixed(1) + 'M'
+  }
+  if (count >= 1000) {
+    return (count / 1000).toFixed(1) + 'K'
+  }
+  return count
+}
+
+// Title meta information
+const pageTitle = `Download ${movie.title} Subtitles`
+const pageDescription = `Download ${movie.title} (${movie.year}) subtitles in multiple languages including ${movie.languages.join(', ')}. Free subtitle download for ${movie.type === 'movie' ? 'this movie' : 'this TV show'}.`
+---
+
+<MainLayout
+  title={pageTitle}
+  description={pageDescription}
+  ogImage={movie.backdrop_path}
+>
+  <div class="movie-details-container">
+    <!-- Backdrop header -->
+    <div class="movie-backdrop" style={`background-image: url(${movie.backdrop_path || movie.poster_path})`}>
+      <div class="backdrop-overlay">
+        <div class="movie-header">
+          <div class="movie-poster-container">
+            <img 
+              src={movie.poster_path} 
+              alt={`${movie.title} poster`} 
+              class="movie-poster"
+            />
+          </div>
+          
+          <div class="movie-info">
+            <h1 class="movie-title">{movie.title} <span class="movie-year">({movie.year})</span></h1>
+            
+            <div class="movie-meta">
+              {movie.type === 'movie' && movie.runtime && (
+                <span class="meta-item">{formatRuntime(movie.runtime)}</span>
+              )}
+              
+              {movie.type === 'tv' && (
+                <span class="meta-item">{movie.seasonCount} Season{movie.seasonCount !== 1 ? 's' : ''}</span>
+              )}
+              
+              {movie.type === 'tv' && movie.status && (
+                <span class="meta-item status-badge">{movie.status}</span>
+              )}
+              
+              {movie.rating && (
+                <span class="meta-item rating">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round">
+                    <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+                  </svg>
+                  {movie.rating.toFixed(1)}
+                </span>
+              )}
+              
+              {movie.genres && movie.genres.map(genre => (
+                <span class="meta-item genre">{genre}</span>
+              ))}
+            </div>
+            
+            <p class="movie-overview">{movie.overview}</p>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <!-- Subtitles section -->
+    <div class="subtitles-section">
+      <h2 class="section-title">Available Subtitles</h2>
+      
+      <div class="subtitles-table-container">
+        <table class="subtitles-table">
+          <thead>
+            <tr>
+              <th>Language</th>
+              <th>Format</th>
+              <th>Added</th>
+              <th class="hide-mobile">Downloads</th>
+              <th class="hide-mobile">Rating</th>
+              <th>Download</th>
+            </tr>
+          </thead>
+          <tbody>
+            {movie.subtitles.map((subtitle) => (
+              <tr>
+                <td>
+                  <div class="language-cell">
+                    <span class="language-name">{subtitle.language}</span>
+                  </div>
+                </td>
+                <td>{subtitle.format}</td>
+                <td>{subtitle.uploadDate}</td>
+                <td class="hide-mobile">{formatDownloadCount(subtitle.downloads)}</td>
+                <td class="hide-mobile">
+                  {subtitle.rating && (
+                    <div class="star-rating">
+                      <span class="stars" style={`--rating: ${subtitle.rating};`}></span>
+                      <span class="rating-value">{subtitle.rating.toFixed(1)}</span>
+                    </div>
+                  )}
+                </td>
+                <td>
+                  <a href={subtitle.downloadUrl} class="download-button" download={subtitle.fileName}>
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                      <polyline points="7 10 12 15 17 10"></polyline>
+                      <line x1="12" y1="15" x2="12" y2="3"></line>
+                    </svg>
+                    Download
+                  </a>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      
+      <div class="subtitle-info">
+        <h3 class="subtitle-info-title">How to use subtitles</h3>
+        <ol class="subtitle-steps">
+          <li>Download the subtitle file by clicking the Download button</li>
+          <li>Extract the subtitle file if it's archived (e.g., .zip)</li>
+          <li>Place the subtitle file in the same folder as your video file</li>
+          <li>Make sure the subtitle file has the exact same name as your video file, only with a different extension (e.g., movie.mp4 and movie.srt)</li>
+          <li>Open the video with your preferred media player - most players will automatically detect and load the subtitle file</li>
+        </ol>
+      </div>
+    </div>
+  </div>
+</MainLayout>
+
+<style>
+  .movie-details-container {
+    margin: -1.5rem -1rem;
+    overflow-x: hidden;
+  }
+  
+  .movie-backdrop {
+    background-size: cover;
+    background-position: center;
+    position: relative;
+    min-height: 400px;
+  }
+  
+  .backdrop-overlay {
+    background: linear-gradient(to bottom, rgba(0,0,0,0.8) 0%, rgba(0,0,0,0.7) 100%);
+    padding: 2rem 1rem;
+  }
+  
+  .movie-header {
+    display: grid;
+    grid-template-columns: 200px 1fr;
+    gap: 2rem;
+    max-width: var(--content-max-width);
+    margin: 0 auto;
+    color: white;
+  }
+  
+  .movie-poster-container {
+    position: relative;
+    overflow: hidden;
+    border-radius: 0.5rem;
+    box-shadow: 0 10px 15px -3px rgba(0,0,0,0.3);
+  }
+  
+  .movie-poster {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+  
+  .movie-title {
+    font-size: 2.5rem;
+    font-weight: 700;
+    margin: 0 0 1rem;
+    line-height: 1.2;
+  }
+  
+  .movie-year {
+    font-weight: 400;
+    opacity: 0.8;
+  }
+  
+  .movie-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+  }
+  
+  .meta-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    font-size: 0.9rem;
+  }
+  
+  .status-badge {
+    background-color: var(--color-blue-600);
+    padding: 0.2rem 0.5rem;
+    border-radius: 9999px;
+    font-size: 0.75rem;
+    font-weight: 500;
+  }
+  
+  .genre {
+    background-color: rgba(255,255,255,0.2);
+    padding: 0.2rem 0.5rem;
+    border-radius: 0.25rem;
+  }
+  
+  .rating {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    color: #FFC107;
+  }
+  
+  .movie-overview {
+    line-height: 1.6;
+    opacity: 0.9;
+    margin-top: 0;
+    max-width: 700px;
+  }
+  
+  .subtitles-section {
+    padding: 2rem 1rem;
+    max-width: var(--content-max-width);
+    margin: 0 auto;
+  }
+  
+  .section-title {
+    font-size: 1.75rem;
+    font-weight: 700;
+    margin-bottom: 1.5rem;
+    color: var(--color-text);
+  }
+  
+  .subtitles-table-container {
+    overflow-x: auto;
+    margin-bottom: 2rem;
+  }
+  
+  .subtitles-table {
+    width: 100%;
+    border-collapse: collapse;
+    border: 1px solid var(--color-border);
+    border-radius: 0.5rem;
+    overflow: hidden;
+  }
+  
+  .subtitles-table th,
+  .subtitles-table td {
+    padding: 1rem;
+    text-align: left;
+    border-bottom: 1px solid var(--color-border);
+  }
+  
+  .subtitles-table th {
+    background-color: var(--color-card-bg);
+    font-weight: 600;
+    color: var(--color-text);
+  }
+  
+  .subtitles-table tr:hover {
+    background-color: var(--color-card-bg);
+  }
+  
+  .language-cell {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  
+  .language-name {
+    font-weight: 500;
+  }
+  
+  .star-rating {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  
+  .stars {
+    position: relative;
+    display: inline-block;
+    color: #d1d5db;
+    width: 5em;
+    height: 1em;
+  }
+  
+  .stars::before {
+    content: '★★★★★';
+    position: absolute;
+    top: 0;
+    left: 0;
+  }
+  
+  .stars::after {
+    content: '★★★★★';
+    position: absolute;
+    top: 0;
+    left: 0;
+    color: #FFC107;
+    width: calc(var(--rating) / 5 * 100%);
+    white-space: nowrap;
+    overflow: hidden;
+  }
+  
+  .rating-value {
+    font-size: 0.85rem;
+    font-weight: 500;
+  }
+  
+  .download-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    background-color: var(--color-blue-600);
+    color: white;
+    text-decoration: none;
+    font-weight: 500;
+    padding: 0.5rem 0.75rem;
+    border-radius: 0.25rem;
+    font-size: 0.85rem;
+    transition: background-color 0.2s ease;
+  }
+  
+  .download-button:hover {
+    background-color: var(--color-blue-700);
+  }
+  
+  .subtitle-info {
+    background-color: var(--color-card-bg);
+    border-radius: 0.75rem;
+    padding: 1.5rem;
+    border: 1px solid var(--color-border);
+  }
+  
+  .subtitle-info-title {
+    font-size: 1.25rem;
+    font-weight: 600;
+    margin-top: 0;
+    margin-bottom: 1rem;
+    color: var(--color-text);
+  }
+  
+  .subtitle-steps {
+    margin: 0;
+    padding-left: 1.5rem;
+  }
+  
+  .subtitle-steps li {
+    margin-bottom: 0.75rem;
+    line-height: 1.6;
+    color: var(--color-text);
+  }
+  
+  .subtitle-steps li:last-child {
+    margin-bottom: 0;
+  }
+  
+  @media (max-width: 768px) {
+    .movie-header {
+      grid-template-columns: 150px 1fr;
+      gap: 1.5rem;
+    }
+    
+    .movie-title {
+      font-size: 2rem;
+    }
+    
+    .hide-mobile {
+      display: none;
+    }
+  }
+  
+  @media (max-width: 640px) {
+    .movie-header {
+      grid-template-columns: 1fr;
+      gap: 1.5rem;
+    }
+    
+    .movie-poster-container {
+      max-width: 180px;
+    }
+    
+    .movie-title {
+      font-size: 1.75rem;
+    }
+  }
+</style>

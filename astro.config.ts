@@ -4,14 +4,11 @@ import svelte from '@astrojs/svelte'
 import Icons from 'unplugin-icons/vite'
 
 export default defineConfig({
-  experimental: {
-    serializeConfig: true
-  },
   trailingSlash: 'always',
   publicDir: 'public',
-  // site: 'https://example.com',
+  site: 'https://wyziesubtitles.com',
   prefetch: {
-    prefetchAll: false
+    prefetchAll: true
   },
   vite: {
     plugins: [

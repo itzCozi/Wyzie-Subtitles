@@ -1,0 +1,183 @@
+---
+import MainLayout from 'components/layouts/MainLayout/MainLayout.astro'
+import MovieCard from 'components/molecules/MovieCard/MovieCard.svelte'
+import MovieGrid from 'components/molecules/MovieGrid/MovieGrid.svelte'
+import SearchBar from 'components/molecules/SearchBar/SearchBar.svelte'
+
+import { searchContent } from '../../services/tmdbService'
+
+const { query } = Astro.params
+const { type } = Astro.url.searchParams
+
+const title = `Results for "${query}" - Wyzie Subtitles`
+const description = `Download subtitles for "${query}" - find movie and TV show subtitles matching your search`
+
+// Search for content using the TMDB API
+let results = []
+if (query) {
+  const validType =
+    type === 'movie' || type === 'tv' ? (type as 'movie' | 'tv') : undefined
+  results = await searchContent(query, validType)
+}
+---
+
+<MainLayout 
+  title={title}
+  description={description}
+  canonicalUrl={`https://wyziesubtitles.com/browse/${query}${type ? `?type=${type}` : ''}`}
+>
+  <div class="browse-container">
+    <h1 class="browse-title">
+      Results for "{query}"
+    </h1>
+    
+    <div class="search-container">
+      <SearchBar client:load placeholder="Search for movies, TV shows..." />
+    </div>
+    
+    <div class="results-meta">
+      <p class="results-count">Found {results.length} results</p>
+      <div class="filter-controls">
+        <a 
+          href={`/browse/${query}`}
+          class={!type ? 'filter-button active' : 'filter-button'}
+        >
+          All
+        </a>
+        <a 
+          href={`/browse/${query}?type=movie`}
+          class={type === 'movie' ? 'filter-button active' : 'filter-button'}
+        >
+          Movies
+        </a>
+        <a 
+          href={`/browse/${query}?type=tv`}
+          class={type === 'tv' ? 'filter-button active' : 'filter-button'}
+        >
+          TV Shows
+        </a>
+      </div>
+    </div>
+    
+    {results.length > 0 ? (
+      <MovieGrid movies={results} itemsPerPage={6} client:load />
+    ) : (
+      <div class="no-results">
+        <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="no-results-icon">
+          <circle cx="11" cy="11" r="8"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          <line x1="8" y1="11" x2="14" y2="11"></line>
+        </svg>
+        <h2 class="no-results-title">No results found</h2>
+        <p class="no-results-text">
+          We couldn't find any subtitles matching your search. Try using different keywords or browse our categories.
+        </p>
+      </div>
+    )}
+  </div>
+</MainLayout>
+
+<style>
+  .browse-container {
+    padding: 1rem 0;
+  }
+  
+  .browse-title {
+    font-size: 2rem;
+    font-weight: 700;
+    margin-bottom: 1.5rem;
+    color: var(--color-text);
+  }
+  
+  .search-container {
+    margin-bottom: 2rem;
+  }
+  
+  .results-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1.5rem;
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+  
+  .results-count {
+    color: var(--color-text-light);
+    margin: 0;
+  }
+  
+  .filter-controls {
+    display: flex;
+    gap: 0.5rem;
+  }
+  
+  .filter-button {
+    padding: 0.5rem 1rem;
+    border-radius: 0.5rem;
+    background-color: var(--color-card-bg);
+    color: var(--color-text);
+    text-decoration: none;
+    font-weight: 500;
+    border: 1px solid var(--color-border);
+    transition: all 0.2s ease;
+  }
+  
+  .filter-button:hover {
+    background-color: var(--color-blue-50);
+    color: var(--color-blue-700);
+  }
+  
+  .filter-button.active {
+    background-color: var(--color-blue-600);
+    color: white;
+    border-color: var(--color-blue-600);
+  }
+  
+  .results-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 1.5rem;
+  }
+  
+  .no-results {
+    text-align: center;
+    padding: 3rem 1rem;
+    max-width: 500px;
+    margin: 0 auto;
+  }
+  
+  .no-results-icon {
+    color: var(--color-text-light);
+    opacity: 0.5;
+    margin-bottom: 1rem;
+  }
+  
+  .no-results-title {
+    font-size: 1.5rem;
+    margin-bottom: 1rem;
+    color: var(--color-text);
+  }
+  
+  .no-results-text {
+    color: var(--color-text-light);
+    font-size: 1.1rem;
+    line-height: 1.6;
+  }
+  
+  @media (max-width: 640px) {
+    .browse-title {
+      font-size: 1.5rem;
+    }
+    
+    .results-meta {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+    
+    .results-grid {
+      grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+      gap: 1rem;
+    }
+  }
+</style>
