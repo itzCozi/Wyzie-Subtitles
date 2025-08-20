@@ -19,7 +19,7 @@ const popularTVShows = popularTVShowsData.results || [];
 ---
 
 <Layout title="Wyzie Subtitles - Download Movie & TV Show Subtitles">
-  <main class="container mx-auto px-4 py-4">
+  <div class="container mx-auto px-4 py-4">
     <!-- Hero Section with trending items -->
     <HeroCarousel items={trendingItems.slice(0, 5)} />
 
@@ -28,5 +28,5 @@ const popularTVShows = popularTVShowsData.results || [];
 
     <!-- Popular TV Shows Section -->
     <MediaCarousel title="Popular TV Shows" items={popularTVShows} type="tv" />
-  </main>
+  </div>
 </Layout>

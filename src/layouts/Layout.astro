@@ -1,5 +1,6 @@
 ---
 import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
 
 interface Props {
   title?: string;
@@ -25,28 +26,16 @@ const {
     <meta name="description" content={description} />
     <title>{title}</title>
     <script is:inline>
-      // Initialize theme based on local storage preference or system preference
-      function initTheme() {
-        // Check for user preference in localStorage
-        const userTheme = localStorage.getItem('theme');
-        const systemDarkMode = window.matchMedia('(prefers-color-scheme: dark)').matches;
-
-        // Apply dark mode if user prefers it or system is in dark mode
-        if (userTheme === 'dark' || (!userTheme && systemDarkMode)) {
-          document.documentElement.classList.add('dark');
-        } else {
-          document.documentElement.classList.remove('dark');
-        }
-      }
-
-      // Run theme initialization immediately to avoid flash of incorrect theme
-      initTheme();
+      // Always use dark mode
+      document.documentElement.classList.add('dark');
+      localStorage.setItem('theme', 'dark');
     </script>
   </head>
-  <body class="min-h-screen bg-white dark:bg-mono-background">
+  <body class="flex min-h-screen flex-col bg-mono-background">
     <Header activeRoute={activeRoute} />
-    <main>
+    <main class="flex-grow">
       <slot />
     </main>
+    <Footer />
   </body>
 </html>

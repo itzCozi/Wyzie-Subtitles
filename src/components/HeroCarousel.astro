@@ -72,13 +72,13 @@ const featuredItems = items.slice(0, 5).filter((item) => item.backdrop_path);
                       {year && <span class="ml-2 text-lg font-normal opacity-80">({year})</span>}
                     </h2>
 
-                    <p class="mb-4 line-clamp-2 text-sm text-gray-200 sm:line-clamp-3 sm:text-base">
+                    <p class="mb-4 line-clamp-2 text-sm text-type-emphasized sm:line-clamp-3 sm:text-base">
                       {item.overview}
                     </p>
 
                     <a
                       href={link}
-                      class="inline-flex items-center rounded-lg bg-primary-600 px-4 py-2 text-white hover:bg-primary-700 dark:bg-primary-500 dark:hover:bg-primary-600"
+                      class="inline-flex items-center rounded-lg bg-primary-500 px-4 py-2 text-white hover:bg-primary-600"
                     >
                       Find Subtitles
                       <ChevronRight size={18} className="ml-1" />

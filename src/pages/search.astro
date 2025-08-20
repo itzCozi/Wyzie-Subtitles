@@ -117,40 +117,12 @@ else if (query) {
 ---
 
 <Layout title={pageTitle} searchQuery={query}>
-  <main class="container mx-auto px-4 py-8">
+  <div class="container mx-auto px-4 py-8">
     {
       !query && !id && (
-        <div class="mx-auto max-w-2xl text-center">
-          <h1 class="mb-6 text-3xl font-bold text-gray-900 dark:text-white">
-            Search for Subtitles
-          </h1>
-          <form action="/search" method="GET" class="flex flex-col gap-4">
-            <div class="relative">
-              <div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3">
-                <SearchIcon size={20} class="text-gray-400" />
-              </div>
-              <input
-                type="search"
-                name="query"
-                class="border-border-light dark:border-border-dark block w-full rounded-lg border bg-gray-50 
-                p-4 pl-10 text-sm text-gray-900 
-                dark:bg-mono-background dark:text-white dark:placeholder-gray-400"
-                placeholder="Enter movie or TV show title..."
-                required
-              />
-              <button
-                type="submit"
-                class="absolute bottom-2.5 right-2.5 rounded-lg bg-primary-600 px-4 py-2 text-sm 
-                font-medium text-white hover:bg-primary-700 
-                dark:bg-primary-500 dark:hover:bg-primary-600"
-              >
-                Search
-              </button>
-            </div>
-          </form>
-          <p class="mt-4 text-gray-600 dark:text-gray-400">
-            Search for movies or TV shows to find subtitles, or use the specific ID search for
-            accurate results.
+        <div class="mx-auto max-w-xl text-center">
+          <p class="mt-4 text-type-dimmed">
+            Search for movies or TV shows using the search bar to download subtitles.
           </p>
         </div>
       )
@@ -160,15 +132,13 @@ else if (query) {
     {
       query && searchResults.length > 0 && (
         <div>
-          <h2 class="mb-4 text-2xl font-bold text-gray-900 dark:text-white">
-            Search Results for "{query}"
-          </h2>
+          <h2 class="mb-4 text-2xl font-bold text-white">Search Results for "{query}"</h2>
 
           <div class="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
             {searchResults.map((item) => (
               <a
                 href={`/search?id=${item.id}${item.media_type === 'tv' ? '&season=1&episode=1' : ''}`}
-                class="group overflow-hidden rounded-lg bg-white shadow-md transition-transform duration-300 hover:-translate-y-1 hover:shadow-lg dark:bg-mono-card"
+                class="group overflow-hidden rounded-lg bg-mono-card shadow-md transition-transform duration-300 hover:-translate-y-1 hover:shadow-lg"
               >
                 <div class="relative aspect-[2/3] w-full overflow-hidden">
                   {item.poster_path ? (
@@ -179,8 +149,8 @@ else if (query) {
                       loading="lazy"
                     />
                   ) : (
-                    <div class="flex h-full w-full items-center justify-center bg-gray-200 dark:bg-mono-accent">
-                      <span class="text-gray-400">No Image</span>
+                    <div class="flex h-full w-full items-center justify-center bg-mono-accent">
+                      <span class="text-type-dimmed">No Image</span>
                     </div>
                   )}
                   <div class="absolute bottom-0 right-0 m-2 rounded-full bg-black/70 px-2 py-1 text-xs text-white">
@@ -188,10 +158,10 @@ else if (query) {
                   </div>
                 </div>
                 <div class="p-3">
-                  <h3 class="mb-1 truncate font-medium text-gray-900 dark:text-type-emphasized">
+                  <h3 class="mb-1 truncate font-medium text-type-emphasized">
                     {item.title || item.name}
                   </h3>
-                  <p class="text-xs text-gray-500 dark:text-gray-400">
+                  <p class="text-xs text-type-dimmed">
                     {item.release_date?.slice(0, 4) ||
                       item.first_air_date?.slice(0, 4) ||
                       'Unknown'}
@@ -208,8 +178,8 @@ else if (query) {
     {
       query && searchResults.length === 0 && !id && (
         <div class="my-8 text-center">
-          <h2 class="mb-2 text-2xl font-bold text-gray-900 dark:text-white">No Results Found</h2>
-          <p class="text-gray-600 dark:text-gray-400">
+          <h2 class="mb-2 text-2xl font-bold text-white">No Results Found</h2>
+          <p class="text-type-dimmed">
             We couldn't find any movies or TV shows matching your search. Please try different
             keywords.
           </p>
@@ -252,26 +222,24 @@ else if (query) {
 
           {/* Subtitles List */}
           <div class="mt-6">
-            <h2 class="mb-4 text-xl font-bold text-gray-900 dark:text-white">
+            <h2 class="mb-4 text-xl font-bold text-white">
               Available Subtitles
               {language && ` (${language.toUpperCase()})`}
             </h2>
 
             {subtitles.length > 0 ? (
-              <div class="border-border-light dark:border-border-dark rounded-lg border">
+              <div class="border-border-dark rounded-lg border">
                 {subtitles.map((subtitle, index) => (
                   <SubtitleItem subtitle={subtitle} isLast={index === subtitles.length - 1} />
                 ))}
               </div>
             ) : (
-              <div class="border-border-light dark:border-border-dark flex flex-col items-center justify-center rounded-lg border p-8">
-                <div class="mb-4 rounded-full bg-gray-100 p-3 dark:bg-mono-accent">
-                  <Download size={24} className="text-gray-400" />
+              <div class="border-border-dark flex flex-col items-center justify-center rounded-lg border p-8">
+                <div class="mb-4 rounded-full bg-mono-accent p-3">
+                  <Download size={24} className="text-type-dimmed" />
                 </div>
-                <p class="mb-2 text-center text-lg font-medium text-gray-900 dark:text-white">
-                  No subtitles found
-                </p>
-                <p class="text-center text-gray-600 dark:text-gray-400">
+                <p class="mb-2 text-center text-lg font-medium text-white">No subtitles found</p>
+                <p class="text-center text-type-dimmed">
                   Try changing your filter criteria or check back later.
                 </p>
               </div>
@@ -280,5 +248,5 @@ else if (query) {
         </div>
       )
     }
-  </main>
+  </div>
 </Layout>

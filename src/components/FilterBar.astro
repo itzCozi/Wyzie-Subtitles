@@ -59,11 +59,9 @@ const sources = [
 const baseUrl = `/search?id=${id}${type === 'tv' && season ? `&season=${season}${episode ? `&episode=${episode}` : ''}` : ''}`;
 ---
 
-<div
-  class="border-border-light dark:border-border-dark rounded-lg border bg-white dark:bg-mono-card"
->
-  <div class="border-border-light dark:border-border-dark border-b p-4">
-    <div class="flex items-center gap-2 text-gray-900 dark:text-white">
+<div class="border-border-dark rounded-lg border bg-mono-card">
+  <div class="border-border-dark border-b p-4">
+    <div class="flex items-center gap-2 text-white">
       <SlidersHorizontal size={20} />
       <h3 class="font-semibold">Filter Subtitles</h3>
     </div>
@@ -72,15 +70,12 @@ const baseUrl = `/search?id=${id}${type === 'tv' && season ? `&season=${season}$
   <div class="flex flex-wrap gap-4 p-4">
     <!-- Language filter -->
     <div class="min-w-[150px] flex-1">
-      <label
-        for="language-filter"
-        class="mb-2 block text-sm font-medium text-gray-900 dark:text-white"
-      >
+      <label for="language-filter" class="mb-2 block text-sm font-medium text-white">
         Language
       </label>
       <select
         id="language-filter"
-        class="border-border-light dark:border-border-dark block w-full rounded-lg border bg-gray-50 p-2 text-sm text-gray-900 dark:bg-mono-background dark:text-white dark:placeholder-gray-400"
+        class="border-border-dark block w-full rounded-lg border bg-mono-background p-2 text-sm text-white placeholder-type-footer"
         onchange="window.location.href = this.value"
       >
         <option value={baseUrl}>All Languages</option>
@@ -99,15 +94,10 @@ const baseUrl = `/search?id=${id}${type === 'tv' && season ? `&season=${season}$
 
     <!-- Format filter -->
     <div class="min-w-[150px] flex-1">
-      <label
-        for="format-filter"
-        class="mb-2 block text-sm font-medium text-gray-900 dark:text-white"
-      >
-        Format
-      </label>
+      <label for="format-filter" class="mb-2 block text-sm font-medium text-white"> Format </label>
       <select
         id="format-filter"
-        class="border-border-light dark:border-border-dark block w-full rounded-lg border bg-gray-50 p-2 text-sm text-gray-900 dark:bg-mono-background dark:text-white dark:placeholder-gray-400"
+        class="border-border-dark block w-full rounded-lg border bg-mono-background p-2 text-sm text-white placeholder-type-footer"
         onchange="window.location.href = this.value"
       >
         <option value={baseUrl + (currentLanguage ? `&language=${currentLanguage}` : '')}>
@@ -128,15 +118,10 @@ const baseUrl = `/search?id=${id}${type === 'tv' && season ? `&season=${season}$
 
     <!-- Source filter -->
     <div class="min-w-[150px] flex-1">
-      <label
-        for="source-filter"
-        class="mb-2 block text-sm font-medium text-gray-900 dark:text-white"
-      >
-        Source
-      </label>
+      <label for="source-filter" class="mb-2 block text-sm font-medium text-white"> Source </label>
       <select
         id="source-filter"
-        class="border-border-light dark:border-border-dark block w-full rounded-lg border bg-gray-50 p-2 text-sm text-gray-900 dark:bg-mono-background dark:text-white dark:placeholder-gray-400"
+        class="border-border-dark block w-full rounded-lg border bg-mono-background p-2 text-sm text-white placeholder-type-footer"
         onchange="window.location.href = this.value"
       >
         {
@@ -154,7 +139,7 @@ const baseUrl = `/search?id=${id}${type === 'tv' && season ? `&season=${season}$
   </div>
 
   <!-- Hearing Impaired toggle -->
-  <div class="border-border-light dark:border-border-dark border-t p-4">
+  <div class="border-border-dark border-t p-4">
     <label class="relative inline-flex cursor-pointer items-center">
       <input
         type="checkbox"
@@ -167,12 +152,10 @@ const baseUrl = `/search?id=${id}${type === 'tv' && season ? `&season=${season}$
         checked={currentHI}
       />
       <div
-        class="after:border-border-light dark:border-border-dark peer h-6 w-11 rounded-full bg-gray-200 after:absolute after:left-[2px] after:top-[2px] after:h-5 after:w-5 after:rounded-full after:border after:bg-white after:transition-all after:content-[''] peer-checked:bg-primary-600 peer-checked:after:translate-x-full peer-checked:after:border-white dark:bg-mono-accent"
+        class="after:border-border-dark peer h-6 w-11 rounded-full bg-mono-accent after:absolute after:left-[2px] after:top-[2px] after:h-5 after:w-5 after:rounded-full after:border after:bg-white after:transition-all after:content-[''] peer-checked:bg-primary-600 peer-checked:after:translate-x-full peer-checked:after:border-white"
       >
       </div>
-      <span class="ml-3 text-sm font-medium text-gray-900 dark:text-gray-300">
-        Hearing Impaired Only
-      </span>
+      <span class="ml-3 text-sm font-medium text-type-subheader"> Hearing Impaired Only </span>
     </label>
   </div>
 </div>

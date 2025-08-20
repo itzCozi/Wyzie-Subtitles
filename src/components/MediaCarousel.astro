@@ -24,17 +24,17 @@ const carouselId = `carousel-${Math.random().toString(36).substring(2, 10)}`;
 
 <section class="my-8">
   <div class="mb-4 flex items-center justify-between">
-    <h2 class="text-xl font-bold text-gray-900 dark:text-type-emphasized">{title}</h2>
+    <h2 class="text-xl font-bold text-type-emphasized">{title}</h2>
     <div class="flex space-x-2">
       <button
-        class="carousel-prev rounded-full bg-gray-100 p-1 text-gray-700 hover:bg-gray-200 dark:bg-mono-accent dark:text-gray-300 dark:hover:bg-mono-background"
+        class="carousel-prev rounded-full bg-mono-accent p-1 text-type-subheader hover:bg-mono-background"
         aria-label="Previous"
         data-carousel-id={carouselId}
       >
         <ChevronLeft size={20} />
       </button>
       <button
-        class="carousel-next rounded-full bg-gray-100 p-1 text-gray-700 hover:bg-gray-200 dark:bg-mono-accent dark:text-gray-300 dark:hover:bg-mono-background"
+        class="carousel-next rounded-full bg-mono-accent p-1 text-type-subheader hover:bg-mono-background"
         aria-label="Next"
         data-carousel-id={carouselId}
       >

@@ -21,43 +21,58 @@ const languageName =
   new Intl.DisplayNames(['en'], { type: 'language' }).of(subtitle.language) || subtitle.language;
 ---
 
+<script>
+  // Import the downloader script
+  import { downloadSubtitle } from '../scripts/subtitleDownloader';
+
+  // Initialize any download buttons when the document is ready
+  document.addEventListener('DOMContentLoaded', () => {
+    document.querySelectorAll('.subtitle-download-btn').forEach((button) => {
+      button.addEventListener('click', async (e) => {
+        e.preventDefault();
+
+        const url = button.getAttribute('href');
+        const fileName = button.getAttribute('data-file-name') || 'subtitle';
+        const format = button.getAttribute('data-format') || 'srt';
+
+        if (url) {
+          await downloadSubtitle(url, fileName, format);
+        }
+      });
+    });
+  });
+</script>
+
 <div
-  class={`flex flex-col border-border-light p-4 md:flex-row md:items-center md:justify-between ${!isLast ? 'border-b dark:border-border-dark' : ''}`}
+  class={`flex flex-col p-4 md:flex-row md:items-center md:justify-between ${!isLast ? 'border-b border-border-dark' : ''}`}
 >
   <!-- Subtitle details -->
   <div class="mb-4 md:mb-0">
     <div class="mb-1 flex items-center gap-2">
-      <FileText size={16} className="text-gray-500" />
-      <h4 class="max-w-[300px] truncate font-medium text-gray-900 dark:text-white md:max-w-[500px]">
+      <FileText size={16} className="text-type-footer" />
+      <h4 class="max-w-[300px] truncate font-medium text-white md:max-w-[500px]">
         {subtitle.fileName}
       </h4>
     </div>
 
     <div class="mt-2 flex flex-wrap gap-2">
-      <!-- Language badge -->
-      <span
-        class="inline-flex items-center rounded-full bg-blue-100 px-2.5 py-0.5 text-xs font-medium text-blue-800 dark:bg-blue-900/30 dark:text-blue-300"
-      >
-        {languageName}
-      </span>
-
       <!-- Format badge -->
       <span
-        class="inline-flex items-center rounded-full bg-purple-100 px-2.5 py-0.5 text-xs font-medium text-purple-800 dark:bg-purple-900/30 dark:text-purple-300"
+        class="inline-flex items-center rounded-full bg-purple-900/30 px-2.5 py-0.5 text-xs font-medium text-purple-300"
       >
         {subtitle.format.toUpperCase()}
       </span>
 
       <!-- Source badge -->
       <span
-        class="inline-flex items-center rounded-full bg-green-100 px-2.5 py-0.5 text-xs font-medium text-green-800 dark:bg-green-900/30 dark:text-green-300"
+        class="inline-flex items-center rounded-full bg-green-900/30 px-2.5 py-0.5 text-xs font-medium text-green-300"
       >
         {capitalize(subtitle.source)}
       </span>
 
       <!-- Encoding badge -->
       <span
-        class="inline-flex items-center rounded-full bg-gray-100 px-2.5 py-0.5 text-xs font-medium text-gray-800 dark:bg-gray-700 dark:text-gray-300"
+        class="inline-flex items-center rounded-full bg-mono-accent px-2.5 py-0.5 text-xs font-medium text-type-subheader"
       >
         {subtitle.encoding.toUpperCase()}
       </span>
@@ -65,7 +80,7 @@ const languageName =
       <!-- Hearing impaired badge, if applicable -->
       {
         subtitle.hearingImpaired && (
-          <span class="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-medium text-amber-800 dark:bg-amber-900/30 dark:text-amber-300">
+          <span class="inline-flex items-center gap-1 rounded-full bg-amber-900/30 px-2.5 py-0.5 text-xs font-medium text-amber-300">
             <HelpingHand size={12} />
             <span>CC</span>
           </span>
@@ -78,8 +93,9 @@ const languageName =
   <div>
     <a
       href={subtitle.downloadUrl}
-      class="inline-flex items-center gap-2 rounded-lg bg-primary-600 px-4 py-2 text-center text-sm font-medium text-white hover:bg-primary-700 dark:bg-primary-500 dark:hover:bg-primary-600"
-      download
+      class="subtitle-download-btn inline-flex items-center gap-2 rounded-lg bg-primary-500 px-4 py-2 text-center text-sm font-medium text-white hover:bg-primary-600"
+      data-file-name={subtitle.fileName || 'subtitle'}
+      data-format={subtitle.format}
     >
       <Download size={16} />
       Download

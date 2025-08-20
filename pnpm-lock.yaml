@@ -32,6 +32,9 @@ importers:
       tailwindcss:
         specifier: ^3.4.0
         version: 3.4.17
+      wyzie-lib:
+        specifier: ^2.2.5
+        version: 2.2.5
     devDependencies:
       prettier:
         specifier: ^3.2.0
@@ -2356,6 +2359,9 @@ packages:
         optional: true
       utf-8-validate:
         optional: true
+
+  wyzie-lib@2.2.5:
+    resolution: {integrity: sha512-hOvAqS0VJhqTi2TRFkQ1YSEvX5ltrKC+ZWGiGDZ2Qn6b2t5Ov5DJILFCO2W/1ScK+BKOKHen7tRidatj1W62oA==}
 
   xxhash-wasm@1.1.0:
     resolution: {integrity: sha512-147y/6YNh+tlp6nd/2pWq38i9h6mz/EuQ6njIrmW8D1BS5nCqs0P6DG+m6zTGnNz5I+uhZ0SHxBs9BsPrwcKDA==}
@@ -5054,6 +5060,8 @@ snapshots:
       strip-ansi: 7.1.0
 
   ws@8.18.0: {}
+
+  wyzie-lib@2.2.5: {}
 
   xxhash-wasm@1.1.0: {}
 

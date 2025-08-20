@@ -22,25 +22,18 @@ if (maxEpisodes > 0) {
 }
 ---
 
-<div
-  class="border-border-light dark:border-border-dark rounded-lg border bg-white dark:bg-mono-card"
->
-  <div class="border-border-light dark:border-border-dark border-b p-4">
-    <h3 class="font-semibold text-gray-900 dark:text-white">Season and Episode</h3>
+<div class="border-border-dark rounded-lg border bg-mono-card">
+  <div class="border-border-dark border-b p-4">
+    <h3 class="font-semibold text-white">Season and Episode</h3>
   </div>
 
   <div class="flex flex-wrap gap-6 p-4">
     <!-- Season selector -->
     <div class="min-w-[150px] flex-1">
-      <label
-        for="season-select"
-        class="mb-2 block text-sm font-medium text-gray-900 dark:text-white"
-      >
-        Season
-      </label>
+      <label for="season-select" class="mb-2 block text-sm font-medium text-white"> Season </label>
       <select
         id="season-select"
-        class="border-border-light dark:border-border-dark block w-full rounded-lg border bg-gray-50 p-2 text-sm text-gray-900 dark:bg-mono-background dark:text-white dark:placeholder-gray-400"
+        class="border-border-dark block w-full rounded-lg border bg-mono-background p-2 text-sm text-white placeholder-type-footer"
         onchange="window.location.href = `/search?id=${this.dataset.mediaId}&season=${this.value}&episode=1`"
         data-media-id={mediaId}
       >
@@ -56,15 +49,12 @@ if (maxEpisodes > 0) {
 
     <!-- Episode selector -->
     <div class="min-w-[150px] flex-1">
-      <label
-        for="episode-select"
-        class="mb-2 block text-sm font-medium text-gray-900 dark:text-white"
-      >
+      <label for="episode-select" class="mb-2 block text-sm font-medium text-white">
         Episode
       </label>
       <select
         id="episode-select"
-        class="border-border-light dark:border-border-dark block w-full rounded-lg border bg-gray-50 p-2 text-sm text-gray-900 dark:bg-mono-background dark:text-white dark:placeholder-gray-400"
+        class="border-border-dark block w-full rounded-lg border bg-mono-background p-2 text-sm text-white placeholder-type-footer"
         onchange="window.location.href = `/search?id=${this.dataset.mediaId}&season=${this.dataset.season}&episode=${this.value}`"
         data-media-id={mediaId}
         data-season={currentSeason}
@@ -87,7 +77,7 @@ if (maxEpisodes > 0) {
   <!-- Season information -->
   {
     currentSeasonDetails && (
-      <div class="border-border-light dark:border-border-dark border-t p-4">
+      <div class="border-border-dark border-t p-4">
         <div class="flex items-start gap-4">
           {currentSeasonDetails.poster_path && (
             <div class="w-16 flex-shrink-0 overflow-hidden rounded">
@@ -100,11 +90,11 @@ if (maxEpisodes > 0) {
             </div>
           )}
           <div>
-            <h4 class="font-medium text-gray-900 dark:text-white">
+            <h4 class="font-medium text-white">
               {currentSeasonDetails.name || `Season ${currentSeason}`}
             </h4>
             {currentSeasonDetails.air_date && (
-              <p class="text-sm text-gray-600 dark:text-gray-400">
+              <p class="text-sm text-type-dimmed">
                 {new Date(currentSeasonDetails.air_date).getFullYear()}
                 {` • ${currentSeasonDetails.episode_count} episode${currentSeasonDetails.episode_count !== 1 ? 's' : ''}`}
               </p>

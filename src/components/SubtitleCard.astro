@@ -17,7 +17,7 @@ const link = `/search?id=${id}${type === 'tv' ? '&season=1&episode=1' : ''}`;
 
 <a href={link} class="group flex-shrink-0 transition-transform duration-300 hover:-translate-y-1">
   <div
-    class="overflow-hidden rounded-lg bg-white shadow-md transition-shadow duration-300 hover:shadow-lg dark:bg-mono-card"
+    class="overflow-hidden rounded-lg bg-mono-card shadow-md transition-shadow duration-300 hover:shadow-lg"
   >
     <div class="relative aspect-[2/3] w-full overflow-hidden">
       <img
@@ -29,10 +29,10 @@ const link = `/search?id=${id}${type === 'tv' ? '&season=1&episode=1' : ''}`;
       />
     </div>
     <div class="p-3">
-      <h3 class="mb-1 truncate text-sm font-medium text-gray-900 dark:text-type-emphasized">
+      <h3 class="mb-1 truncate text-sm font-medium text-type-emphasized">
         {title}
       </h3>
-      {year && <p class="text-xs text-gray-500 dark:text-gray-400">{year}</p>}
+      {year && <p class="text-xs text-type-dimmed">{year}</p>}
     </div>
   </div>
 </a>

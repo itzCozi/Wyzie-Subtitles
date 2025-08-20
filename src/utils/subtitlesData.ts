@@ -1,9 +1,17 @@
 // Wyzie Subtitles API Utilities
-// Uses the sub.wyzie.ru API as documented
+// Using the official wyzie-lib package
 
-const API_BASE_URL = 'https://sub.wyzie.ru';
+import {
+  searchSubtitles as wyzieSearch,
+  type SubtitleData,
+  type SearchSubtitlesParams,
+  parseToVTT,
+} from 'wyzie-lib';
 
-// Types for subtitle data
+// Re-export the VTT parser for use in other files
+export { parseToVTT };
+
+// Types for subtitle data (mapped from wyzie-lib's SubtitleData)
 export interface Subtitle {
   id: string;
   fileName: string;
@@ -33,27 +41,58 @@ export interface SubtitleSearchParams {
 
 /**
  * Search for subtitles based on provided parameters
+ * Uses the wyzie-lib package
  */
 export async function searchSubtitles(params: SubtitleSearchParams): Promise<Subtitle[]> {
-  // Build the search URL with the provided parameters
-  const searchUrl = new URL('/search', API_BASE_URL);
-
-  // Add all parameters to the URL
-  Object.entries(params).forEach(([key, value]) => {
-    if (value !== undefined) {
-      searchUrl.searchParams.append(key, value.toString());
-    }
-  });
-
   try {
-    const response = await fetch(searchUrl.toString());
+    // Create the wyzie-lib params object with the correct type structure
+    let wyzieParams: SearchSubtitlesParams;
 
-    if (!response.ok) {
-      throw new Error(`Failed to fetch subtitles: ${response.statusText}`);
+    // Map ID to either TMDB or IMDB ID based on format
+    if (params.id) {
+      if (params.id.startsWith('tt')) {
+        wyzieParams = {
+          imdb_id: params.id,
+        } as SearchSubtitlesParams;
+      } else {
+        wyzieParams = {
+          tmdb_id: parseInt(params.id, 10),
+        } as SearchSubtitlesParams;
+      }
+    } else {
+      throw new Error('ID is required for searching subtitles');
     }
 
-    const data = await response.json();
-    return Array.isArray(data) ? data : [];
+    // Add other parameters
+    if (params.language) wyzieParams.language = params.language;
+    if (params.format) wyzieParams.format = params.format;
+    if (params.encoding) wyzieParams.encoding = params.encoding;
+    if (params.source) wyzieParams.source = params.source;
+    if (params.hi !== undefined) wyzieParams.hi = params.hi;
+
+    // Handle season and episode
+    if (params.season && params.episode) {
+      wyzieParams.season = params.season;
+      wyzieParams.episode = params.episode;
+    }
+
+    // Call wyzie-lib's searchSubtitles function
+    const subtitleData = await wyzieSearch(wyzieParams);
+
+    // Convert the response to our internal format
+    return subtitleData.map((item) => ({
+      id: item.id,
+      fileName: item.display || item.language || 'subtitle',
+      format: item.format || 'srt',
+      language: item.language || 'en',
+      source: String(item.source), // Convert to string as our type expects string
+      encoding: item.encoding || 'UTF-8',
+      hearingImpaired: item.isHearingImpaired === true,
+      downloadUrl: item.url,
+      mediaId: params.id,
+      season: params.season,
+      episode: params.episode,
+    }));
   } catch (error) {
     console.error('Error fetching subtitles:', error);
     return [];
@@ -80,8 +119,22 @@ export async function getTVShowSubtitles(
 }
 
 /**
- * Download a subtitle file
+ * Get the download URL for a subtitle
  */
 export function getSubtitleDownloadUrl(subtitle: Subtitle): string {
   return subtitle.downloadUrl;
+}
+
+/**
+ * Parse subtitle content to VTT format
+ * @param subtitleUrl URL of the subtitle to parse
+ * @returns Promise resolving to VTT format content
+ */
+export async function getSubtitleAsVTT(subtitleUrl: string): Promise<string> {
+  try {
+    return await parseToVTT(subtitleUrl);
+  } catch (error) {
+    console.error('Error parsing subtitle to VTT:', error);
+    return '';
+  }
 }
